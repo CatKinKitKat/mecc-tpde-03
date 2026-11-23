@@ -1,0 +1,49 @@
+EX3 TL;DR — 192.168.113.0/24 — 2026-11-22
+
+HOSTS
+- .21    own VM / Nessus box — 22 OpenSSH 10.3p1, 8834 Nessus; Linux, OS no exact match
+- .128   Metasploitable — 25 open ports; Linux 2.6.9-2.6.33
+- .221   Metasploitable3-ish — 8 open ports; Linux 3.2-4.14 (98%)
+- .254   gateway / RouterOS-ish — 22 OpenSSH 9.6p1, 53 dnsmasq 2.90; Linux 4.15-5.19
+- .219   our Kali — 22 OpenSSH 10.4p1, 6001 X11; Linux 5.4-5.15 (96%)
+
+PORTS / VERSIONS
+- .128  21 vsftpd 2.3.4, 22 OpenSSH 4.7p1, 23 telnet, 25 Postfix, 53 BIND 9.4.2,
+        80 Apache 2.2.8, 111 rpcbind, 139/445 Samba 3.x, 512/513/514 r-services,
+        1099 Java RMI, 1524 bindshell (root shell), 2049 NFS, 2121 ProFTPD 1.3.1,
+        3306 MySQL 5.0.51a, 3632 distccd, 5432 PostgreSQL 8.3, 5900 VNC 3.3,
+        6000 X11, 6667/6697 UnrealIRCd, 8009 AJP13, 8180 Tomcat 1.1, 8787 Ruby DRb
+- .221  21 ProFTPD 1.3.5, 22 OpenSSH 6.6.1p1, 80 Apache 2.4.7, 445 Samba 3.x,
+        631 CUPS 1.7, 3306 MySQL, 6697 UnrealIRCd, 8080 Jetty 8.1.7
+- .254  22 OpenSSH 9.6p1, 53 dnsmasq 2.90
+- .219  22 OpenSSH 10.4p1, 6001 X11 (access denied)
+- .21   22 OpenSSH 10.3p1, 8834 Nessus
+
+VULNS — NSE vuln (confirmed)
+- .128  ftp-vsftpd-backdoor: VULNERABLE / Exploitable (vsftpd 2.3.4)
+- .128  rmi-vuln-classloader: VULNERABLE (CVE-2010-1626, RCE)
+- .128  distcc-cve2004-2687: VULNERABLE (RCE via distccd)
+- .221  http-slowloris-check: LIKELY VULNERABLE (DoS)
+- .221  smb-vuln-regsvc-dos: VULNERABLE (DoS)
+- .128/.221 ssl-dh-params, ssl-poodle, ssl-ccs-injection: VULNERABLE
+
+VULNS — vulners (top CVEs, web lookup from -sV)
+- .21    CVE-2026-60002 (9.4), CVE-2026-123158 (8.1)
+- .128   CVE-2013-1903/1902, CVE-2011-2523, CVE-2010-0425, CVE-2008-0122 (all 10.0)
+- .221   CVE-2015-3306 (10.0), CVE-2026-59797/57941/56154/44631 (9.8)
+- .254   CVE-2017-14493/14492/14491 (9.8, dnsmasq), CVE-2026-60002 (9.4)
+- .219   CVE-2026-123158 (8.1), CVE-2026-106583 (7.8)
+
+VULNS — vulscan (local DBs, 8 databases)
+- .128   vsftpd 2.3.4 backdoor, RMI ClassLoader, distccd RCE, MySQL root/default creds,
+         UnrealIRCd 3.2.8.1 backdoor, Tomcat/AJP13 known CVEs, r-services trust abuse
+- .221   ProFTPD 1.3.5, Apache 2.4.7, Jetty 8.1.7, UnrealIRCd backdoor, MySQL issues
+- .254   dnsmasq 2.90 CVEs, OpenSSH 9.6p1 CVEs
+- .21/.219  OpenSSH 10.x CVEs (mostly DoS / info disclosure)
+
+TL;DR
+- .128 is the juicy target: vsftpd backdoor, bindshell 1524, distccd, RMI, old versions.
+- .221 secondary: Slowloris, SMB DoS, UnrealIRCd backdoor, Jetty/ProFTPD.
+- gateway .254 = infra, not a target. .21/.219 = our boxes.
+- vuln = NSE behaviour checks; vulners = web CVE lookup; vulscan = offline DB lookup.
+- All scans were noisy; best practice: 1 target, 1 service per script.
