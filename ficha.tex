@@ -1,0 +1,541 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[portuguese]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{soul}
+
+\newcounter{none}
+\setlength{\emergencystretch}{8em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\title{Identificação de Vulnerabilidades e Pesquisa de Exploits}
+\author{Gonçalo Candeias Amaro}
+\date{2026}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{1.5cm}
+  {\Large Instituto Politécnica de Beja\par}
+  \vspace{0.5cm}
+  {\Large Escola Superior de Tecnologia e Gestão\par}
+  \vspace{0.5cm}
+  {\Large Mestrado em Engenharia de Cibersegurança e Cibercrime\par}
+  \vspace{1.5cm}
+  {\Large Testes de Penetração e Desenvolvimento de Exploits\par}
+  \vspace{1.0cm}
+  {\Huge\bfseries Identificação de Vulnerabilidades e Pesquisa de
+Exploits\par}
+    \vspace{0.5cm}
+  {\Large Ficha de Exercícios 03 -- Testes de Penetração e
+Desenvolvimento de Exploits\par}
+    \vspace{2.0cm}
+  {\Large Gonçalo Candeias Amaro\par}
+  \vspace{0.5cm}
+  {\Large Beja\par}
+  \vspace{0.5cm}
+  {\Large 2026\par}
+  \vfill
+\end{titlepage}
+
+\section{TPDE - 03}\label{tpde---03}
+
+\subsection{Ficha de Identificação de Vulnerabilidades e Pesquisa de
+Exploits}\label{ficha-de-identificauxe7uxe3o-de-vulnerabilidades-e-pesquisa-de-exploits}
+
+\subsubsection{1. Identificação dos
+Alvos}\label{identificauxe7uxe3o-dos-alvos}
+
+\paragraph{a) Cada grupo tem disponível na VLAN partilhada (de grupo)
+máquinas que deve conseguir identificar na
+rede}\label{a-cada-grupo-tem-disponuxedvel-na-vlan-partilhada-de-grupo-muxe1quinas-que-deve-conseguir-identificar-na-rede}
+
+A \textbf{eth1} é a interface da VLAN do grupo, com o endereço
+\texttt{192.168.113.219/24}.
+
+\subsubsection{2. Descoberta manual com
+NMAP}\label{descoberta-manual-com-nmap}
+
+\paragraph{a) Utilize o Nmap para mapear os portos abertos e identificar
+os serviços em execução na(s) máquina(s)-alvo. Experimente diferentes
+tipos de scan,
+como:}\label{a-utilize-o-nmap-para-mapear-os-portos-abertos-e-identificar-os-serviuxe7os-em-execuuxe7uxe3o-nas-muxe1quinas-alvo.-experimente-diferentes-tipos-de-scan-como}
+
+\subparagraph{a) Scan padrão}\label{a-scan-padruxe3o}
+
+\begin{quote}
+\textbf{sudo nmap -n 192.168.113.0/24} \emph{-oN ex3\_a.txt}
+\end{quote}
+
+Podemos deduzir que o \texttt{.21} é provavelmente a VM do Gelson, o
+\texttt{.254} é o gateway da rede (a identificação como RouterOS não foi
+demonstrada pelo scan) e que há \textbf{2} \emph{target machines} para
+\emph{``atacar''} (\texttt{.128} e \texttt{.221}). O \texttt{.219} é a
+minha VM, \emph{hurray} \texttt{ip\ a}.
+
+\begin{quote}
+\textbf{Output completo:} \href{ex3_a.txt}{\texttt{ex3\_a.txt}}
+\end{quote}
+
+\subparagraph{b) Scan completo de
+portas}\label{b-scan-completo-de-portas}
+
+\begin{quote}
+\textbf{sudo nmap -n -sT -p- 192.168.113.0/24} \emph{-oN ex3\_b.txt}
+\end{quote}
+
+Aqui neste (e nos seguintes) teria sido mais inteligente o uso de
+\texttt{192.168.113.21,128,221,(219,)254} para não procurar em hosts que
+não responderam à descoberta.
+
+O \texttt{-p-} era o que a ficha pedia; o erro foi tê-lo corrido contra
+o \texttt{/24} inteiro e depois não ter usado as portas observadas para
+orientar o \texttt{-sV}. Serviços como \texttt{1524}, \texttt{8180} e
+\texttt{8787} estavam no output e deviam ter guiado as verificações
+seguintes.
+
+\begin{quote}
+\textbf{Output completo:} \href{ex3_b.txt}{\texttt{ex3\_b.txt}}
+\end{quote}
+
+\subparagraph{c) Identificação de versões dos
+serviços}\label{c-identificauxe7uxe3o-de-versuxf5es-dos-serviuxe7os}
+
+\begin{quote}
+\textbf{sudo nmap -n -sV -p 1-10000 192.168.113.0/24} \emph{-oN
+ex3\_c.txt}
+\end{quote}
+
+Voltando a referir o anterior, a listagem específica de hosts teria sido
+melhor (mas fui preguiçoso); a essa juntávamos a lista de portas que
+vimos que responderam.
+
+\begin{quote}
+\textbf{Output completo:} \href{ex3_c.txt}{\texttt{ex3\_c.txt}}
+\end{quote}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Host
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Função presumida
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ports / versions
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SO estimado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{.21} & VM do Gelson & 22 OpenSSH 10.3p1, 8834 Nessus & Linux, no
+exact match \\
+\texttt{.128} & \textbf{target} & 26 portas: vsftpd 2.3.4, SSH 4.7p1,
+telnet, Postfix, BIND 9.4.2, Apache 2.2.8, Samba 3.x, r-services, RMI,
+bindshell 1524, NFS, ProFTPD 1.3.1, MySQL 5.0.51a, distccd, PostgreSQL
+8.3, VNC 3.3, UnrealIRCd, Tomcat 1.1, Ruby DRb & Linux 2.6.9--2.6.33 \\
+\texttt{.221} & \textbf{target} & 8 portas: ProFTPD 1.3.5, SSH 6.6.1p1,
+Apache 2.4.7, Samba 3.x, CUPS 1.7, MySQL, UnrealIRCd, Jetty 8.1.7 &
+Linux 3.2--4.14 (98\%) \\
+\texttt{.254} & gateway (RouterOS assumido, não confirmado) & 22 OpenSSH
+9.6p1, 53 dnsmasq 2.90 & Linux 4.15--5.19 \\
+\texttt{.219} & a minha VM & 22 OpenSSH 10.4p1, 6001 X11 & Linux
+5.4--5.15 (96\%) \\
+\end{longtable}
+}
+
+O scan ao \texttt{/24} também apanhou o gateway, a VM do Gelson e a
+minha VM; na análise de vulnerabilidades, porém, só \texttt{.128} e
+\texttt{.221} são considerados alvos.
+
+\subparagraph{d) Identificação do sistema
+operativo}\label{d-identificauxe7uxe3o-do-sistema-operativo}
+
+\begin{quote}
+\textbf{sudo nmap -n -O 192.168.113.0/24} \emph{-oN ex3\_d.txt}
+\end{quote}
+
+Friso de novo a questão da lista de hosts.
+
+\begin{quote}
+\textbf{Output completo:} \href{ex3_d.txt}{\texttt{ex3\_d.txt}}
+\end{quote}
+
+\paragraph{b) Utilize scripts do Nmap Scripting Engine (NSE) para
+descobrir vulnerabilidades
+específicas}\label{b-utilize-scripts-do-nmap-scripting-engine-nse-para-descobrir-vulnerabilidades-especuxedficas}
+
+Armei-me em campeão: \texttt{/24}, dez mil portas e três abordagens NSE
+(\texttt{vuln} é uma categoria, \texttt{vulners} e \texttt{vulscan} são
+scripts). O Nmap fez o que lhe pedi; o problema foi eu ter-lhe pedido
+aquilo. Para comparar os resultados, teria sido mais útil usar o mesmo
+alvo e o mesmo serviço nas três abordagens. O anexo teria menos páginas
+e eu teria mais evidência por página.
+
+\emph{WOW! WHAT?! HOW?!}
+
+Os outputs foram \emph{ESTUPIDAMENTE} compridos, nunca tinha visto
+nenhum assim antes.
+
+\subparagraph{a)}\label{a}
+
+Este script testa o comportamento/respostas; só testa o que está
+descrito no script, não tem \emph{local DB} nem acede à web para saber
+novos testes.
+
+\begin{quote}
+\textbf{sudo nmap -n -sV -p 1-10000 --script vuln 192.168.113.0/24}
+\emph{-oN ex3\_vul\_a.txt}
+\end{quote}
+
+\begin{quote}
+\textbf{Output completo:} \href{ex3_vul_a.txt}{\texttt{ex3\_vul\_a.txt}}
+\end{quote}
+
+Resultados reportados pelos scripts NSE (estado literal
+\texttt{VULNERABLE} no output):
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{.128} - \texttt{ftp-vsftpd-backdoor} (\texttt{VULNERABLE},
+  vsftpd 2.3.4), \texttt{rmi-vuln-classloader} (\texttt{VULNERABLE},
+  CVE-2010-1626), \texttt{distcc-cve2004-2687} (\texttt{VULNERABLE},
+  distccd)
+\item
+  \texttt{.221} - \texttt{http-slowloris-check}
+  (\texttt{LIKELY\ VULNERABLE}, DoS), \texttt{smb-vuln-regsvc-dos}
+  (\texttt{VULNERABLE}, DoS)
+\item
+  \texttt{.128} / \texttt{.221} - \texttt{ssl-dh-params},
+  \texttt{ssl-poodle}, \texttt{ssl-ccs-injection} (estado
+  \texttt{VULNERABLE} reportado; não traduzido como exploração
+  confirmada)
+\end{itemize}
+
+\subparagraph{b)}\label{b}
+
+Este faz uma pesquisa na web de CVEs do output do \texttt{-sV}.
+
+\begin{quote}
+\textbf{sudo nmap -n -sV -p 1-10000 --script vulners 192.168.113.0/24}
+\emph{-oN ex3\_vul\_b.txt}
+\end{quote}
+
+\begin{quote}
+\textbf{Output completo:} \href{ex3_vul_b.txt}{\texttt{ex3\_vul\_b.txt}}
+\end{quote}
+
+Correspondências por versão, por validar (CVSS mais alto por host):
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{.21} (VM do Gelson) - CVE-2026-60002 (9.4), CVE-2026-123158
+  (8.1)
+\item
+  \texttt{.128} - CVE-2013-1903, CVE-2013-1902, CVE-2011-2523,
+  CVE-2010-0425, CVE-2008-0122 (todos com 10.0)
+\item
+  \texttt{.221} - CVE-2015-3306 (10.0), CVE-2026-59797, CVE-2026-57941,
+  CVE-2026-56154, CVE-2026-44631 (9.8)
+\item
+  \texttt{.254} - CVE-2017-14493, CVE-2017-14492, CVE-2017-14491 (9.8,
+  dnsmasq), CVE-2026-60002 (9.4)
+\item
+  \texttt{.219} (a minha VM) - CVE-2026-123158 (8.1), CVE-2026-106583
+  (7.8)
+\end{itemize}
+
+Estas entradas são correspondências de versão na base do
+\texttt{vulners}, não confirmação de presença no alvo.
+
+\subparagraph{c)}\label{c}
+
+Este vem por repo; após instalação é semelhante ao anterior mas corre
+localmente \emph{(local DB)}.
+
+\begin{quote}
+\textbf{sudo nmap -n -sV -p 1-10000 --script vulscan 192.168.113.0/24}
+\emph{-oN ex3\_vul\_c.txt}
+\end{quote}
+
+\begin{quote}
+\textbf{Output completo:} \href{ex3_vul_c.txt}{\texttt{ex3\_vul\_c.txt}}
+\end{quote}
+
+Correspondências por versão nas \textbf{8} bases locais (por validar):
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{.128} - backdoor vsftpd 2.3.4, RMI ClassLoader, distccd RCE,
+  MySQL \emph{root}/default creds, backdoor UnrealIRCd 3.2.8.1, CVEs
+  Tomcat/AJP13, abuso de r-services
+\item
+  \texttt{.221} - ProFTPD 1.3.5, Apache 2.4.7, Jetty 8.1.7, backdoor
+  UnrealIRCd, MySQL
+\item
+  \texttt{.254} - CVEs dnsmasq 2.90, CVEs OpenSSH 9.6p1
+\item
+  \texttt{.21} / \texttt{.219} - CVEs OpenSSH 10.x (maioria DoS / info
+  disclosure)
+\end{itemize}
+
+As listas do \texttt{vulscan} e as CVEs de 2026, o dnsmasq e as alegadas
+credenciais por omissão são correspondências na base local, não
+observações feitas no alvo.
+
+\paragraph{c) Registe todas as descobertas,
+incluindo:}\label{c-registe-todas-as-descobertas-incluindo}
+
+\subparagraph{a) Portos abertos e serviços
+identificados}\label{a-portos-abertos-e-serviuxe7os-identificados}
+
+Identificou-se os seguintes hosts (e as suas portas abertas):
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Host
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Função presumida
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Portas abertas
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{.21} & VM do Gelson & 22 OpenSSH 10.3p1, 8834 Nessus \\
+\texttt{.128} & \emph{target} (Metasploitable) & 21 vsftpd 2.3.4, 22 SSH
+4.7p1, 23 telnet, 25 SMTP, 53 BIND 9.4.2, 80 Apache 2.2.8, 111 rpcbind,
+139/445 Samba 3.x, 512/513/514 r-services, 1099 RMI, 1524 bindshell
+(assinatura reportada), 2049 NFS, 2121 ProFTPD 1.3.1, 3306 MySQL
+5.0.51a, 3632 distccd, 5432 PostgreSQL 8.3, 5900 VNC 3.3, 6000 X11,
+6667/6697 UnrealIRCd, 8009 AJP13, 8180 Tomcat 1.1, 8787 Ruby DRb \\
+\texttt{.221} & \emph{target} & 21 ProFTPD 1.3.5, 22 SSH 6.6.1p1, 80
+Apache 2.4.7, 445 Samba 3.x, 631 CUPS 1.7, 3306 MySQL, 6697 UnrealIRCd,
+8080 Jetty 8.1.7 \\
+\texttt{.254} & gateway (RouterOS assumido, não confirmado) & 22 OpenSSH
+9.6p1, 53 dnsmasq 2.90 \\
+\texttt{.219} & a minha VM & 22 OpenSSH 10.4p1, 6001 X11 \\
+\end{longtable}
+}
+
+\subparagraph{b) Detalhes de vulnerabilidades
+descobertas}\label{b-detalhes-de-vulnerabilidades-descobertas}
+
+Dos hosts \emph{target} e do gateway, verificamos as seguintes
+vulnerabilidades:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{.128} - backdoor vsftpd 2.3.4 reportado pelo NSE; RMI
+  ClassLoader (CVE-2010-1626); distccd (CVE-2004-2687); serviço
+  identificado como bindshell em \texttt{1524/tcp}; 5 correspondências
+  CVSS 10.0; backdoor UnrealIRCd 3.2.8.1; SSL POODLE / CCS injection /
+  DH fraco
+\item
+  \texttt{.221} - Slowloris DoS; SMB regsvc DoS; CVE-2015-3306 (10.0);
+  backdoor UnrealIRCd; SSL POODLE / CCS injection / DH fraco; ProFTPD
+  1.3.5 e Jetty 8.1.7 com CVEs conhecidas
+\item
+  \texttt{.254} - dnsmasq 2.90 (CVE-2017-14491/14492/14493, CVSS 9.8,
+  por validar); CVEs do OpenSSH 9.6p1; é infra, não alvo
+\item
+  \texttt{.21} / \texttt{.219} - CVEs OpenSSH 10.x (maioria DoS / info
+  disclosure), não alvos
+\end{itemize}
+
+\subsubsection{3. Descoberta automatizada com
+NESSUS}\label{descoberta-automatizada-com-nessus}
+
+Na minha VM, não concluí o scan com Nessus. Acedi à interface através de
+um túnel SSH e, entre os erros de certificado no browser, gastei mais
+tempo a tentar abri-la do que a avaliar os alvos. O Nessus é
+proprietário e exige ativação; isso também não ajudou.
+
+Para o trabalho de grupo (Ficha 01), dividimos o trabalho: o Gelson
+ficou com o Nessus e eu com o OpenVAS. \textbf{Granda Gelson}, teve
+vontade de usar \texttt{docker} e provavelmente também andou a brincar
+com \emph{self-signed certs} e outros circos (já fiz de palhaço o
+suficiente esta tarde com isto).
+
+O scan inicial mostrou um serviço em \texttt{8834/tcp} no \texttt{.21};
+isso não demonstra que o scan foi corrido nem que houve relatório
+exportado.
+
+\subsubsection{4. Descoberta automatizada com
+OpenVAS}\label{descoberta-automatizada-com-openvas}
+
+\paragraph{a) Configuração e Scan}\label{a-configurauxe7uxe3o-e-scan}
+
+O GVM já estava instalado, mas faltavam duas coisas para a UI funcionar:
+
+\begin{quote}
+\textbf{sudo greenbone-feed-sync --type cert}
+\end{quote}
+
+O \texttt{gvm-check-setup} dizia
+\texttt{ERROR:\ CERT\ data\ are\ missing}. Depois do sync ficaram
+\textbf{39} ficheiros em \texttt{/var/lib/gvm/cert-data} e passou a
+\texttt{OK:\ CERT\ data\ found}.
+
+\begin{quote}
+\textbf{sudo apt-get install -y greenbone-security-assistant}
+\textbf{sudo systemctl restart gsad}
+\end{quote}
+
+A abrir \texttt{https://127.0.0.1:9392/} dava \texttt{URL\ not\ found}:
+o diretório \texttt{/usr/share/gvm/gsad/web} tinha \textbf{0} ficheiros
+porque faltava o pacote com os \emph{assets} web. Após instalar o
+\texttt{greenbone-security-assistant} (26.17.0, non-free), ficaram
+\textbf{770} ficheiros e a raiz passou a devolver HTTP 200.
+
+Com isto, \texttt{sudo\ gvm-check-setup} termina com
+\texttt{It\ seems\ like\ your\ GVM-25.04.0\ installation\ is\ OK.}
+
+A UI corre em \texttt{https://127.0.0.1:9392}
+(\texttt{gsad\ -\/-listen\ 127.0.0.1\ -\/-port\ 9392}). Do Mac:
+
+\begin{quote}
+\textbf{ssh -N -L 9392:127.0.0.1:9392 aluno@192.168.93.201}
+\end{quote}
+
+Configurei o target com o intervalo \texttt{192.168.113.0/24} e a lista
+de portas \texttt{T:1-10000,U:1-10000} (TCP e UDP), com o perfil
+\texttt{Full\ and\ fast}; uma lista de portas limitada e não um scan
+completo. Isto inclui também o gateway \texttt{.254}, a VM do Gelson
+\texttt{.21} e a minha VM \texttt{.219} (não foi o ideal, mas foi o que
+corri).
+
+Passos na UI:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{sudo\ gvm-start} (na VM)
+\item
+  abrir \texttt{https://localhost:9392} (com o túnel SSH)
+\item
+  \texttt{Configuration\ →\ Targets} - criar o target com o intervalo
+  \texttt{192.168.113.0/24} e portas \texttt{T:1-10000,U:1-10000}
+\item
+  \texttt{Scans\ →\ Tasks} - nova \emph{task} com esse target e a config
+  \texttt{Full\ and\ fast}
+\item
+  correr a \emph{task} e, depois de terminar, \texttt{Export} do
+  relatório
+\end{enumerate}
+
+\paragraph{b) Relatório}\label{b-relatuxf3rio}
+
+Depois de terminar a \emph{task}, exportei o relatório em PDF pelo botão
+\texttt{Export}; está anexo em
+\href{openvas_relatorio_ex3.pdf}{\texttt{openvas\_relatorio\_ex3.pdf}}.
+Configurei o intervalo \texttt{192.168.113.0/24} e a lista de portas
+\texttt{T:1-10000,U:1-10000}. Nos registos que guardei, o relatório não
+separa alvos configurados de hosts efetivamente avaliados.
+
+\subsubsection{5. Análise comparativa}\label{anuxe1lise-comparativa}
+
+\paragraph{a) Comparação}\label{a-comparauxe7uxe3o}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Critério
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Manual (Nmap)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+OpenVAS
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tipo & Comandos + interpretação própria & Automatizado, GUI \\
+Velocidade & Rápido nos scans curtos; 212 s no \texttt{-sV}; os NSE com
+10 000 portas foram lentos & Lento com \texttt{/24} +
+\texttt{Full\ and\ fast} \\
+Portas & Default, \texttt{-p-}, \texttt{1-10000}, UDP não testada &
+\texttt{T:1-10000,U:1-10000} \\
+Achados & vsftpd backdoor, RMI, distccd, bindshell, Slowloris, SMB DoS,
+POODLE/CCS/DH & Serviços sinalizados no relatório anexo; sem verificação
+cruzada disponível \\
+CVEs & \texttt{vulners} (web) e \texttt{vulscan} (DB local) & Feed CERT
++ NVT/Notus locais \\
+Falsos positivos & não quantificados; correspondências por versão não
+validadas & não quantificados; correspondências por versão não
+validadas \\
+Relatório & \texttt{.txt} + notas manuais & PDF (anexo acima) \\
+Custo / atrito & Grátis, zero setup & Grátis, mas precisei de sync CERT
++ pacote web \\
+\end{longtable}
+}
+
+\paragraph{b) Análise}\label{b-anuxe1lise}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Eficiência:} o Nmap foi imediato para mapear hosts e serviços;
+  o OpenVAS demorou bastante porque escolhi o \texttt{/24} inteiro e
+  ainda pedi TCP e UDP.
+\item
+  \textbf{Tipos de vulnerabilidades:} o Nmap sinalizou backdoors
+  (\texttt{vsftpd\ 2.3.4}, UnrealIRCd), execução remota
+  (\texttt{distccd}, RMI ClassLoader), um bindshell em \texttt{1524/tcp}
+  e falhas SSL/TLS. Diferença de cobertura: o Nmap testou TCP
+  \texttt{1-10000}; o OpenVAS incluiu TCP e UDP em todo o \texttt{/24},
+  com perfis diferentes. Isso não prova que um detetou melhor.
+\item
+  \textbf{Benefícios e limitações:} o Nmap dá controlo total e é ótimo
+  para confirmar manualmente, mas exige saber ler os outputs e o
+  \texttt{vulscan} dispara uma quantidade absurda de resultados. O
+  OpenVAS é gratuito e integra bem as bases locais, mas a instalação não
+  ficou completa até eu sincronizar os CERTs e instalar o pacote da UI.
+\item
+  \textbf{Conclusão:} a comparação ficou limitada ao Nmap e ao OpenVAS.
+  O Nmap sinalizou o vsftpd no \texttt{.128}, mas não há verificação
+  cruzada do mesmo achado no relatório OpenVAS, e os perfis e portas
+  avaliadas não eram equivalentes; não dá para declarar um vencedor.
+  Para a próxima, limito o âmbito aos dois alvos atribuídos e uso as
+  portas descobertas para orientar as verificações seguintes.
+\end{itemize}
+
+\subsubsection{Nota}\label{nota}
+
+Quanto ao Nessus: não exportei um relatório, mas exportei uma opinião.
+Nunca verão um cêntimo meu.
+
+Mesmo não sendo, \emph{propriamente}, uma ficha de avaliação\ldots{}
+peço desculpa pelo atraso.
+
+\end{document}

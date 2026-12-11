@@ -1,0 +1,52 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[portuguese]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{soul}
+
+\newcounter{none}
+\setlength{\emergencystretch}{8em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\title{$title$}
+\author{$author$}
+\date{$year$}
+
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \vspace*{1.5cm}
+  {\Large Instituto Politécnica de Beja\par}
+  \vspace{0.5cm}
+  {\Large Escola Superior de Tecnologia e Gestão\par}
+  \vspace{0.5cm}
+  {\Large Mestrado em Engenharia de Cibersegurança e Cibercrime\par}
+  \vspace{1.5cm}
+  {\Large $course$\par}
+  \vspace{1.0cm}
+  {\Huge\bfseries $title$\par}
+  $if(subtitle)$
+  \vspace{0.5cm}
+  {\Large $subtitle$\par}
+  $endif$
+  \vspace{2.0cm}
+  {\Large $author$\par}
+  \vspace{0.5cm}
+  {\Large $location$\par}
+  \vspace{0.5cm}
+  {\Large $year$\par}
+  \vfill
+\end{titlepage}
+
+$body$
+
+\end{document}

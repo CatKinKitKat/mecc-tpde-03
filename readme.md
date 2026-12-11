@@ -3,3 +3,13 @@ pandoc ~/IPBeja/TPDE/03/ficha.md --from=markdown --to=latex --standalone --templ
 Usei AI para corrigir o markdown para funcionar no template LaTeX do Pandoc.
 
 https://github.com/CatKinKitKat/mecc-beamer-template
+
+## Build
+
+```sh
+pandoc ficha.md -o ficha.tex --standalone --template=pandoc-template.tex
+xelatex ficha.tex
+xelatex ficha.tex
+```
+
+The template uses the same article style as the IICC activities: 11pt A4, 2.5cm margins, Portuguese babel.
